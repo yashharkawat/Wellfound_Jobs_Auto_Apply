@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wellfound Applied Jobs</title>
+    <style>
+      body { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial; margin: 24px; }
+      h1 { margin: 0 0 12px; }
+      .muted { color: #666; margin-bottom: 16px; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { border-bottom: 1px solid #eee; padding: 10px 8px; text-align: left; vertical-align: top; }
+      th { position: sticky; top: 0; background: #fff; z-index: 1; }
+      a { color: #0b5fff; text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      .pill { display:inline-block; padding:2px 8px; border-radius:999px; background:#f2f4f7; font-size:12px; }
+    </style>
+  </head>
+  <body>
+    <h1>Applied Jobs</h1>
+    <div class="muted">Loads from <code>all excels/all_applied_applications_history.csv</code>.</div>
+    <table id="tbl">
+      <thead>
+        <tr>
+          <th>Job ID</th>
+          <th>Title</th>
+          <th>Company</th>
+          <th>Job URL</th>
+          <th>Date Applied</th>
+          <th>Note Used</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <script>
+      async function load() {
+        const res = await fetch("/applied-jobs");
+        if (!res.ok) {
+          document.querySelector(".muted").textContent = "No history CSV found yet.";
+          return;
+        }
+        const rows = await res.json();
+        const tbody = document.querySelector("#tbl tbody");
+        tbody.innerHTML = "";
+        for (const r of rows) {
+          const tr = document.createElement("tr");
+          const url = r["Job URL"] || "";
+          tr.innerHTML = `
+            <td>${r["Job ID"] || ""}</td>
+            <td>${r["Title"] || ""}</td>
+            <td>${r["Company"] || ""}</td>
+            <td>${url ? `<a href="${url}" target="_blank" rel="noreferrer">open</a>` : ""}</td>
+            <td>${r["Date Applied"] || ""}</td>
+            <td>${String(r["Note Used"] || "")}</td>
+            <td><span class="pill">${r["Status"] || ""}</span></td>
+          `;
+          tbody.appendChild(tr);
+        }
+      }
+      load();
+    </script>
+  </body>
+</html>
+
